@@ -1,4 +1,6 @@
 [app]
+android.sdk_path = /usr/local/lib/android/sdk
+android.accept_sdk_license = True
 title = NovaTV Stream
 package.name = youtube
 package.domain = yilmaz.giller
@@ -21,4 +23,3 @@ android.manifest.intent_filters = tv_launcher.xml
 [buildozer]
 log_level = 2
 warn_on_root = 0
-android.build_tools_version = 34.0.0
