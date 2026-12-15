@@ -1,0 +1,6 @@
+venv/
+.buildozer/
+bin/
+output_apk/
+*.checkpoint
+icon_raw.png
