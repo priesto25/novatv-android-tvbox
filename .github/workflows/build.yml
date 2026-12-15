@@ -1,58 +1,48 @@
-name: Fast Gradle APK Build
+name: Build Android APK
 
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    container:
-      image: kivy/buildozer:latest
-      options: --user root
-    env:
-      GRADLE_USER_HOME: /github/home/.gradle
+    runs-on: ubuntu-22.04
+
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Restore Buildozer & Gradle Cache
-        id: cache-buildozer
-        uses: actions/cache/restore@v4
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
         with:
-          path: |
-            .buildozer
-            /github/home/.buildozer
-            /github/home/.gradle/caches
-            /github/home/.gradle/wrapper
-          key: ultra-fast-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-${{ github.run_id }}
-          restore-keys: |
-            ultra-fast-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-
-            ultra-fast-${{ runner.os }}-
+          python-version: '3.11'
 
-      - name: Build Universal APK with Gradle
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install system dependencies
         run: |
-          git config --global --add safe.directory /__w/novatv-android-tvbox/novatv-android-tvbox
-          rm -rf .buildozer/android/platform/build-*/build/venv
-          python3 -c 'import buildozer.targets.android as a; p=a.__file__; txt=open(p).read(); open(p,"w").write(txt.replace("build-tools;{latest_v_build_tools}", "build-tools;35.0.0"))'
-          if [ -f .buildozer/android/platform/python-for-android/pythonforandroid/build.py ]; then
-            sed -i 's/pip install -U pip/python -m ensurepip --upgrade --default-pip \&\& python -m pip install -U pip/g' .buildozer/android/platform/python-for-android/pythonforandroid/build.py
-          fi
-          yes | buildozer android debug
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev \
+            libssl-dev automake build-essential ccache
 
-      - name: Save Buildozer & Gradle Cache (Even on Failure)
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            .buildozer
-            /github/home/.buildozer
-            /github/home/.gradle/caches
-            /github/home/.gradle/wrapper
-          key: ultra-fast-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-${{ github.run_id }}
+      - name: Install Buildozer and Cython
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          pip install buildozer cython==0.29.36
 
-      - name: Upload Universal APK
+      - name: Build APK with Buildozer
+        run: |
+          yes | buildozer -v android debug
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: yilmaz-giller-youtube-universal
+          name: novatv-debug-apk
           path: bin/*.apk
