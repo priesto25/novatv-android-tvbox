@@ -10,6 +10,8 @@ jobs:
     container:
       image: kivy/buildozer:latest
       options: --user root
+    env:
+      VIRTUALENV_PIP: "25.0.1"
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -29,6 +31,7 @@ jobs:
       - name: Build Universal APK with Gradle
         run: |
           git config --global --add safe.directory /__w/novatv-android-tvbox/novatv-android-tvbox
+          rm -rf .buildozer/android/platform/build-*/build/venv
           python3 -c 'import buildozer.targets.android as a; p=a.__file__; txt=open(p).read(); open(p,"w").write(txt.replace("build-tools;{latest_v_build_tools}", "build-tools;35.0.0"))'
           yes | buildozer android debug
 
