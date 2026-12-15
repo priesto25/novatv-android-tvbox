@@ -6,7 +6,7 @@ source.dir = .
 source.include_exts = py,png,jpg,json,xml
 icon.filename = %(source.dir)s/icon.png
 version = 1.0.0
-requirements = python3,pyjnius,android,yt-dlp,requests,urllib3,certifi
+requirements = python3,kivy,pyjnius==1.9.0,yt-dlp,requests,urllib3,certifi
 orientation = landscape
 fullscreen = 1
 android.permissions = INTERNET,ACCESS_NETWORK_STATE,WAKE_LOCK,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
