@@ -34,6 +34,52 @@ AD_PATHS=("/pagead/","/api/stats/ads","/ptracking","/get_midroll_info","/ad_brea
 TV_UA="Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36"
 JS=r"""(()=>{
 
+// COPYRIGHT / SEGMENT OTOMATIK SES KISMA ENGELLEYICI (Audio Guard)
+(() => {
+    const _mutedDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "muted");
+    const _volDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "volume");
+
+    const isAdPlaying = () => {
+        const pl = document.querySelector("#movie_player, .html5-video-player");
+        return !!(pl && (pl.classList.contains("ad-showing") || pl.classList.contains("ad-interrupting"))) ||
+               !!document.querySelector("ytlr-ad-player-overlay, ytlr-ad-text-badge-renderer, ytlr-skip-ad-button");
+    };
+
+    // Reklam disinda oynaticinin sesi otomatik kapatmasini (muted = true) engelle
+    Object.defineProperty(HTMLMediaElement.prototype, "muted", {
+        get() { return _mutedDesc.get.call(this); },
+        set(val) {
+            if (val === true && !isAdPlaying() && !this.dataset.userMuted) return;
+            _mutedDesc.set.call(this, val);
+        },
+        configurable: true
+    });
+
+    // Reklam disinda oynaticinin ses seviyesini sifirlamasini (volume = 0) engelle
+    Object.defineProperty(HTMLMediaElement.prototype, "volume", {
+        get() { return _volDesc.get.call(this); },
+        set(val) {
+            if (val === 0 && !isAdPlaying() && !this.dataset.userMuted) val = 1.0;
+            _volDesc.set.call(this, val);
+        },
+        configurable: true
+    });
+
+    // Video ici segment gecislerinde ses izini (audioTracks) ve ses seviyesini aktif tut
+    setInterval(() => {
+        const v = document.querySelector("video");
+        if (!v || isAdPlaying() || v.dataset.userMuted) return;
+        if (_mutedDesc.get.call(v)) _mutedDesc.set.call(v, false);
+        if (_volDesc.get.call(v) < 0.1) _volDesc.set.call(v, 1.0);
+        if (v.audioTracks) {
+            for (let i = 0; i < v.audioTracks.length; i++) {
+                if (!v.audioTracks[i].enabled) v.audioTracks[i].enabled = true;
+            }
+        }
+    }, 300);
+})();
+
+
 
 
 
