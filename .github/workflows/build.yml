@@ -24,6 +24,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Link Android SDK cmdline-tools for Buildozer
+        run: |
+          sudo mkdir -p /usr/local/lib/android/sdk/tools/bin
+          sudo ln -sf /usr/local/lib/android/sdk/cmdline-tools/latest/bin/* /usr/local/lib/android/sdk/tools/bin/
+
       - name: Cache Buildozer global and local directories
         uses: actions/cache@v4
         with:
@@ -45,7 +50,7 @@ jobs:
       - name: Install Buildozer and Cython
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          pip install buildozer cython==0.29.36
+          pip install https://github.com cython==0.29.36
 
       - name: Build APK with Buildozer
         run: |

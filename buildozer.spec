@@ -1,5 +1,6 @@
 [app]
 android.sdk_path = /usr/local/lib/android/sdk
+android.skip_update = True
 android.accept_sdk_license = True
 title = NovaTV Stream
 package.name = youtube
