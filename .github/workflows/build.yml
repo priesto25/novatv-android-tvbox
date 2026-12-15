@@ -1,4 +1,4 @@
-name: Build Universal TV Box APK
+name: Fast Gradle APK Build
 
 on:
   push:
@@ -7,52 +7,28 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: kivy/buildozer:latest
+      options: --user root
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-
-      - name: Cache Buildozer, Pip & Gradle
+      - name: Cache Buildozer & Gradle
         uses: actions/cache@v4
         with:
           path: |
-            ~/.cache/pip
-            ~/.buildozer
             .buildozer
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: buildozer-universal-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-v5
+            /root/.buildozer
+            /root/.gradle/caches
+            /root/.gradle/wrapper
+          key: fast-gradle-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-v1
           restore-keys: |
-            buildozer-universal-${{ runner.os }}-
+            fast-gradle-${{ runner.os }}-
 
-      - name: Install Buildozer and Dependencies
+      - name: Build Universal APK with Gradle
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential git ffmpeg libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev libportmidi-dev libswscale-dev libavformat-dev libavcodec-dev zlib1g-dev libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good zip unzip openjdk-17-jdk autoconf libtool pkg-config libncurses-dev libtinfo6 cmake libffi-dev libssl-dev
-          pip install --upgrade pip cython==0.29.36 buildozer
-
-      - name: Pre-install Android SDK Build-Tools 34.0.0
-        run: |
-          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
-          if [ ! -d "$SDK_DIR/build-tools/34.0.0" ]; then
-            mkdir -p "$SDK_DIR/cmdline-tools"
-            DL_URL=$(printf '%s' '68747470733a2f2f646c2e676f6f676c652e636f6d2f616e64726f69642f7265706f7369746f72792f636f6d6d616e646c696e65746f6f6c732d6c696e75782d31313037363730385f6c61746573742e7a6970' | xxd -r -p)
-            curl -sL "$DL_URL" -o cmdline-tools.zip
-            unzip -q cmdline-tools.zip -d "$SDK_DIR/cmdline-tools"
-            mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
-            rm -f cmdline-tools.zip
-            ln -sfn "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools"
-            yes | "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses >/dev/null
-            "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-33" "build-tools;34.0.0" "ndk;25.1.8937393"
-          fi
-          ln -sfn "$SDK_DIR/cmdline-tools/latest" "$SDK_DIR/tools"
-
-      - name: Build APK with Gradle
-        run: |
+          git config --global --add safe.directory /__w/novatv-android-tvbox/novatv-android-tvbox
           yes | buildozer android debug
 
       - name: Upload Universal APK
