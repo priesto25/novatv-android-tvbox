@@ -11,29 +11,45 @@ jobs:
       image: kivy/buildozer:latest
       options: --user root
     env:
-      VIRTUALENV_PIP: "25.0.1"
+      GRADLE_USER_HOME: /github/home/.gradle
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Cache Buildozer & Gradle
-        uses: actions/cache@v4
+      - name: Restore Buildozer & Gradle Cache
+        id: cache-buildozer
+        uses: actions/cache/restore@v4
         with:
           path: |
             .buildozer
-            /root/.buildozer
-            /root/.gradle/caches
-            /root/.gradle/wrapper
-          key: fast-gradle-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-v2
+            /github/home/.buildozer
+            /github/home/.gradle/caches
+            /github/home/.gradle/wrapper
+          key: ultra-fast-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-${{ github.run_id }}
           restore-keys: |
-            fast-gradle-${{ runner.os }}-v2-
+            ultra-fast-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-
+            ultra-fast-${{ runner.os }}-
 
       - name: Build Universal APK with Gradle
         run: |
           git config --global --add safe.directory /__w/novatv-android-tvbox/novatv-android-tvbox
           rm -rf .buildozer/android/platform/build-*/build/venv
           python3 -c 'import buildozer.targets.android as a; p=a.__file__; txt=open(p).read(); open(p,"w").write(txt.replace("build-tools;{latest_v_build_tools}", "build-tools;35.0.0"))'
+          if [ -f .buildozer/android/platform/python-for-android/pythonforandroid/build.py ]; then
+            sed -i 's/pip install -U pip/python -m ensurepip --upgrade --default-pip \&\& python -m pip install -U pip/g' .buildozer/android/platform/python-for-android/pythonforandroid/build.py
+          fi
           yes | buildozer android debug
+
+      - name: Save Buildozer & Gradle Cache (Even on Failure)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .buildozer
+            /github/home/.buildozer
+            /github/home/.gradle/caches
+            /github/home/.gradle/wrapper
+          key: ultra-fast-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-${{ github.run_id }}
 
       - name: Upload Universal APK
         uses: actions/upload-artifact@v4
