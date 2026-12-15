@@ -22,13 +22,14 @@ jobs:
             /root/.buildozer
             /root/.gradle/caches
             /root/.gradle/wrapper
-          key: fast-gradle-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-v1
+          key: fast-gradle-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}-v2
           restore-keys: |
-            fast-gradle-${{ runner.os }}-
+            fast-gradle-${{ runner.os }}-v2-
 
       - name: Build Universal APK with Gradle
         run: |
           git config --global --add safe.directory /__w/novatv-android-tvbox/novatv-android-tvbox
+          python3 -c 'import buildozer.targets.android as a; p=a.__file__; txt=open(p).read(); open(p,"w").write(txt.replace("build-tools;", "build-tools;35.0.0\" #"))'
           yes | buildozer android debug
 
       - name: Upload Universal APK

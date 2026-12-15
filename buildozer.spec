@@ -21,4 +21,3 @@ android.manifest.intent_filters = tv_launcher.xml
 [buildozer]
 log_level = 2
 warn_on_root = 0
-android.build_tools_version = 34.0.0
