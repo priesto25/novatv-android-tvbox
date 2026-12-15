@@ -11,6 +11,7 @@ orientation = landscape
 fullscreen = 1
 android.permissions = INTERNET,ACCESS_NETWORK_STATE,WAKE_LOCK,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
 android.api = 33
+android.build_tools = 34.0.0
 android.minapi = 26
 android.ndk = 25b
 android.archs = arm64-v8a, armeabi-v7a
